@@ -30,7 +30,7 @@ const featuredHasPress = Boolean(featured?.radioInterview || featured?.press?.le
 
 <Layout
   title={c.siteTitle}
-  description="Mihail Mihaylov — film student in Sofia, Bulgaria, working across directing, editing, documentary, and live production."
+  description="Mihail Mihaylov, film student in Sofia, Bulgaria, working across directing, editing, documentary, and live production."
   ogImage="/og-cover.jpg"
 >
   <main id="main">
@@ -55,7 +55,7 @@ const featuredHasPress = Boolean(featured?.radioInterview || featured?.press?.le
               {featuredMedia ? (
                 <Image
                   src={featuredMedia}
-                  alt={`${featuredTitle} — 35mm still on Vitosha Mountain`}
+                  alt={`${featuredTitle}, 35mm still on Vitosha Mountain`}
                   widths={[480, 768, 1180, 1600]}
                   sizes="(max-width: 720px) 100vw, min(1180px, 92vw)"
                   format="webp"
@@ -67,7 +67,7 @@ const featuredHasPress = Boolean(featured?.radioInterview || featured?.press?.le
               ) : (
                 <img
                   src="/og-cover.jpg"
-                  alt={`${featuredTitle} — 35mm still on Vitosha Mountain`}
+                  alt={`${featuredTitle}, 35mm still on Vitosha Mountain`}
                   width="1600"
                   height="1055"
                   loading="eager"
@@ -439,7 +439,7 @@ const featuredHasPress = Boolean(featured?.radioInterview || featured?.press?.le
             ``,
             message,
             ``,
-            `—`,
+            `--`,
             `From: ${name} (${email})`,
           ];
           const body = bodyLines.join('\n');
@@ -476,7 +476,7 @@ const featuredHasPress = Boolean(featured?.radioInterview || featured?.press?.le
               copyDraftBtn.textContent = 'Copy formatted message';
             }, 2200);
           } catch {
-            setStatus(`Copy failed — email ${recipient} directly.`, 'error');
+            setStatus(`Copy failed. Email ${recipient} directly.`, 'error');
           }
         });
 

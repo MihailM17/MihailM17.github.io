@@ -137,7 +137,7 @@ const extraDiscs = [
     kind: 'commercial',
     category: 'commercial-music' as CategoryId,
     categoryLabel: CATEGORY_LABELS['commercial-music'],
-    title: 'TDB Play — Live Broadcast',
+    title: 'TDB Play: Live Broadcast',
     year: '2026',
     role: tdbJob.role,
     format: 'Vivacom Game-ON & Good Game Festival · Freelance',
@@ -304,7 +304,7 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
         <div class="cd-tower-frame">
           <div class="cd-tower-meta">
             <span data-cd-stack-label>Stack · {total} Discs</span>
-            <span class="cd-tower-meta-dim">2025—2026</span>
+            <span class="cd-tower-meta-dim">2025-2026</span>
           </div>
 
           <div
@@ -2782,7 +2782,7 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
           } else if (fromResize) {
             this.applyBayLocalPose();
           }
-          // On mobile scroll, do nothing — CSS handles native locked scrolling!
+          // On mobile scroll, do nothing; CSS handles native locked scrolling.
           return;
         }
         if (this.inBay) {

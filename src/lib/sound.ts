@@ -1,7 +1,7 @@
 import type { CueName, PackName, UISFXPlayer } from 'uisfx';
 
 // ============================================================================
-// Site Sound Engine — lazy-loaded uisfx tactile cues + custom analog cinematic drone
+// Site Sound Engine: lazy-loaded uisfx tactile cues + custom analog ambient soundscape
 // Singleton persisted across Astro ClientRouter transitions.
 // ============================================================================
 

@@ -1,7 +1,7 @@
 ---
 // In-site Darkroom Radio Interview Audio Player
-// Supports local MP3s (/audio/...) or direct stream URLs, with keyboard-accessible
-// waveform scrubbing, skip controls, playback speed, and automatic ambient music ducking.
+// Material 3 Expressive wavy progress scrubber, shape-morphing play/pause control,
+// keyboard-accessible seeking, skip & speed controls, and ambient music ducking.
 
 interface Props {
   station: string;
@@ -28,13 +28,6 @@ const {
 } = Astro.props;
 
 const hasAudio = Boolean(audioSrc && audioSrc.trim().length > 0);
-
-// Deterministic acoustic-looking bar heights for the editorial scrub track
-const BARS = [
-  24, 38, 52, 34, 68, 84, 58, 42, 76, 92, 64, 48, 80, 96, 70, 50, 36, 62, 88, 74,
-  46, 56, 90, 78, 60, 40, 72, 86, 64, 44, 54, 82, 94, 68, 48, 38, 66, 78, 52, 34,
-  46, 70, 84, 60, 42, 58, 74, 48, 32, 26,
-];
 ---
 
 <div
@@ -72,23 +65,30 @@ const BARS = [
   </div>
 
   <div class="radio-deck">
-    <button
-      type="button"
-      class="radio-play"
-      data-rp-play
-      disabled={!hasAudio}
-      aria-label={hasAudio ? `Play ${station} interview` : 'Recording upload pending'}
-      data-cursor-hover
-      data-cursor-label={hasAudio ? 'PLAY' : undefined}
-    >
-      <span class="rp-icon-play" aria-hidden="true">▶</span>
-      <span class="rp-icon-pause" aria-hidden="true">❚❚</span>
-    </button>
+    <div class="radio-transport">
+      <button
+        type="button"
+        class="radio-play"
+        data-rp-play
+        disabled={!hasAudio}
+        aria-label={hasAudio ? `Play ${station} interview` : 'Recording upload pending'}
+        data-cursor-hover
+        data-cursor-label={hasAudio ? 'PLAY' : undefined}
+      >
+        <svg class="rp-svg rp-icon-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path fill="currentColor" d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.86-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z" />
+        </svg>
+        <svg class="rp-svg rp-icon-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <rect fill="currentColor" x="6.5" y="5" width="4" height="14" rx="1.4" />
+          <rect fill="currentColor" x="13.5" y="5" width="4" height="14" rx="1.4" />
+        </svg>
+      </button>
 
-    <div class="radio-track-wrap">
+      <span class="radio-time radio-time--cur" data-rp-cur>00:00</span>
+
       <div
-        class="radio-wave"
-        data-rp-wave
+        class="m3-scrubber"
+        data-rp-scrubber
         role="slider"
         tabindex={hasAudio ? 0 : -1}
         aria-label="Seek interview audio"
@@ -97,50 +97,50 @@ const BARS = [
         aria-valuenow="0"
         aria-disabled={hasAudio ? 'false' : 'true'}
       >
-        {BARS.map((h, i) => (
-          <span
-            class="radio-bar"
-            data-bar-idx={i}
-            style={`--bar-h: ${h}%;`}
-            aria-hidden="true"
-          ></span>
-        ))}
+        <svg class="m3-wave-svg" data-rp-svg preserveAspectRatio="none" aria-hidden="true">
+          <path class="m3-track-active" data-rp-active />
+          <path class="m3-track-inactive" data-rp-inactive />
+          <circle class="m3-track-end" data-rp-end r="2" />
+          <rect class="m3-thumb" data-rp-thumb width="4" height="22" rx="2" />
+        </svg>
       </div>
 
-      <div class="radio-deck-meta">
-        <div class="radio-time" data-rp-time>
-          {hasAudio ? `00:00 / ${duration || '--:--'}` : 'Recording upload pending · plays in-site once live'}
-        </div>
+      <span class="radio-time radio-time--dur" data-rp-dur>{duration || '--:--'}</span>
+    </div>
 
-        <div class="radio-tools">
-          <button
-            type="button"
-            class="radio-chip"
-            data-rp-skip="-15"
-            disabled={!hasAudio}
-            aria-label="Rewind 15 seconds"
-          >
-            -15s
-          </button>
-          <button
-            type="button"
-            class="radio-chip"
-            data-rp-skip="15"
-            disabled={!hasAudio}
-            aria-label="Forward 15 seconds"
-          >
-            +15s
-          </button>
-          <button
-            type="button"
-            class="radio-chip"
-            data-rp-rate
-            disabled={!hasAudio}
-            aria-label="Change playback speed"
-          >
-            1×
-          </button>
-        </div>
+    <div class="radio-toolbar">
+      <span class="radio-status" data-rp-status>
+        {hasAudio ? 'Ready to play in-site' : 'Recording upload pending'}
+      </span>
+
+      <div class="radio-tools">
+        <button
+          type="button"
+          class="radio-chip"
+          data-rp-skip="-15"
+          disabled={!hasAudio}
+          aria-label="Rewind 15 seconds"
+        >
+          -15s
+        </button>
+        <button
+          type="button"
+          class="radio-chip"
+          data-rp-skip="15"
+          disabled={!hasAudio}
+          aria-label="Forward 15 seconds"
+        >
+          +15s
+        </button>
+        <button
+          type="button"
+          class="radio-chip"
+          data-rp-rate
+          disabled={!hasAudio}
+          aria-label="Change playback speed"
+        >
+          1×
+        </button>
       </div>
     </div>
   </div>
@@ -153,15 +153,16 @@ const BARS = [
 <style>
   .radio-player {
     background:
-      radial-gradient(ellipse 460px 220px at 8% 0%, rgba(212, 162, 76, 0.09), transparent 65%),
+      radial-gradient(ellipse 460px 220px at 8% 0%, rgba(212, 162, 76, 0.08), transparent 65%),
       var(--surface-1);
-    border: 1px solid rgba(212, 162, 76, 0.34);
-    border-radius: 6px;
+    border: 1px solid rgba(212, 162, 76, 0.32);
+    border-radius: 10px;
     padding: clamp(1.25rem, 2.5vw, 1.75rem);
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
+    gap: 1.1rem;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.36);
+    transition: border-color 0.25s ease;
   }
   .radio-player.is-playing {
     border-color: var(--brass);
@@ -192,6 +193,7 @@ const BARS = [
     border-radius: 50%;
     background: var(--brass);
     flex-shrink: 0;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
   }
   .radio-player.is-playing .radio-dot {
     background: var(--accent-coral);
@@ -261,15 +263,24 @@ const BARS = [
     margin-top: 0.2rem;
   }
 
+  /* Material 3 Expressive Media Deck */
   .radio-deck {
     display: flex;
-    align-items: center;
-    gap: 1.1rem;
-    padding: 0.95rem 1.05rem;
-    border-radius: 5px;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1rem 1.15rem 0.9rem;
+    border-radius: 14px;
     background: var(--surface-0);
     border: 1px solid var(--border-subtle);
   }
+
+  .radio-transport {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+  }
+
+  /* M3 Expressive shape-morphing Play/Pause FAB (circle when paused -> rounded squircle when playing) */
   .radio-play {
     width: 48px;
     height: 48px;
@@ -281,13 +292,22 @@ const BARS = [
     place-items: center;
     cursor: pointer;
     flex-shrink: 0;
-    font-size: 0.95rem;
-    transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+    transition:
+      border-radius 0.34s cubic-bezier(0.2, 0.9, 0.2, 1),
+      transform 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .radio-player.is-playing .radio-play {
+    border-radius: 14px;
   }
   .radio-play:hover:not(:disabled) {
     background: var(--ecru);
     border-color: var(--ecru);
     transform: scale(1.04);
+  }
+  .radio-play:active:not(:disabled) {
+    transform: scale(0.97);
   }
   .radio-play:disabled {
     background: rgba(212, 162, 76, 0.16);
@@ -296,95 +316,122 @@ const BARS = [
     cursor: default;
     opacity: 0.72;
   }
-  .rp-icon-play {
-    margin-left: 2px;
-  }
   .rp-icon-pause {
     display: none;
-    letter-spacing: -1px;
-    font-size: 0.85rem;
   }
   .radio-player.is-playing .rp-icon-play {
     display: none;
   }
   .radio-player.is-playing .rp-icon-pause {
-    display: inline;
+    display: block;
   }
 
-  .radio-track-wrap {
+  .radio-time {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--ash);
+    font-variant-numeric: tabular-nums;
+    min-width: 44px;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .radio-time--cur {
+    text-align: right;
+    color: var(--ecru);
+  }
+  .radio-time--dur {
+    text-align: left;
+  }
+
+  /* M3 Expressive Wavy Scrubber */
+  .m3-scrubber {
+    position: relative;
     flex: 1;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-  }
-
-  .radio-wave {
     height: 36px;
     display: flex;
     align-items: center;
-    gap: 3px;
     cursor: pointer;
     user-select: none;
-    padding-block: 4px;
+    touch-action: none;
   }
-  .radio-player.is-pending .radio-wave {
+  .radio-player.is-pending .m3-scrubber {
     cursor: default;
     opacity: 0.55;
   }
-  .radio-bar {
-    flex: 1;
-    height: var(--bar-h, 40%);
-    border-radius: 2px;
-    background: rgba(239, 230, 216, 0.18);
-    transition: background-color 0.12s ease;
+  .m3-wave-svg {
+    width: 100%;
+    height: 36px;
+    display: block;
+    overflow: visible;
   }
-  .radio-bar.is-played {
-    background: var(--brass);
+  .m3-track-active {
+    fill: none;
+    stroke: var(--brass);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-  .radio-wave:hover .radio-bar:not(.is-played) {
-    background: rgba(239, 230, 216, 0.3);
+  .m3-track-inactive {
+    fill: none;
+    stroke: rgba(239, 230, 216, 0.22);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  .m3-track-end {
+    fill: rgba(212, 162, 76, 0.55);
+  }
+  .m3-thumb {
+    fill: var(--ecru);
+    transition: fill 0.15s ease;
+  }
+  .m3-scrubber:hover .m3-thumb,
+  .m3-scrubber.is-scrubbing .m3-thumb {
+    fill: var(--brass);
   }
 
-  .radio-deck-meta {
+  .radio-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--border-soft);
   }
-  .radio-time {
+  .radio-status {
     font-family: var(--font-mono);
     font-size: 0.75rem;
     letter-spacing: 0.06em;
     color: var(--ash);
-    font-variant-numeric: tabular-nums;
   }
-  .radio-player.is-playing .radio-time {
-    color: var(--ecru);
+  .radio-player.is-playing .radio-status {
+    color: var(--brass);
   }
 
   .radio-tools {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
   }
   .radio-chip {
-    min-height: 34px;
-    min-width: 44px;
-    padding: 0 0.65rem;
+    min-height: 36px;
+    min-width: 46px;
+    padding: 0 0.75rem;
     border-radius: 999px;
     border: 1px solid var(--border-subtle);
-    background: rgba(28, 22, 20, 0.75);
+    background: rgba(239, 230, 216, 0.05);
     color: var(--ecru);
     font-family: var(--font-mono);
     font-size: 0.75rem;
     letter-spacing: 0.04em;
     cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
   }
   .radio-chip:hover:not(:disabled) {
     border-color: var(--brass);
+    background: rgba(212, 162, 76, 0.12);
     color: var(--brass);
   }
   .radio-chip:disabled {
@@ -393,16 +440,32 @@ const BARS = [
   }
 
   @media (max-width: 640px) {
-    .radio-deck {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0.85rem;
+    .radio-transport {
+      flex-wrap: wrap;
+      gap: 0.65rem 0.75rem;
     }
+    .radio-time--cur {
+      order: 2;
+      text-align: left;
+      min-width: auto;
+    }
+    .radio-time--dur {
+      order: 4;
+      margin-left: auto;
+      text-align: right;
+      min-width: auto;
+    }
+    .m3-scrubber {
+      order: 3;
+      flex-basis: 100%;
+    }
+    .radio-chip {
+      min-height: 44px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
     .radio-play {
-      align-self: flex-start;
-    }
-    .radio-bar:nth-child(even) {
-      display: none;
+      transition: background-color 0.15s ease;
     }
   }
 </style>
@@ -422,35 +485,155 @@ const BARS = [
       if (root.dataset.bound === '1') return;
       root.dataset.bound = '1';
 
+      const scrubber = root.querySelector<HTMLElement>('[data-rp-scrubber]');
+      const svg = root.querySelector<SVGSVGElement>('[data-rp-svg]');
+      const activePath = root.querySelector<SVGPathElement>('[data-rp-active]');
+      const inactivePath = root.querySelector<SVGPathElement>('[data-rp-inactive]');
+      const endDot = root.querySelector<SVGCircleElement>('[data-rp-end]');
+      const thumbRect = root.querySelector<SVGRectElement>('[data-rp-thumb]');
+      const curEl = root.querySelector<HTMLElement>('[data-rp-cur]');
+      const durEl = root.querySelector<HTMLElement>('[data-rp-dur]');
+      const statusEl = root.querySelector<HTMLElement>('[data-rp-status]');
+
+      if (!scrubber || !svg || !activePath || !inactivePath || !endDot || !thumbRect) return;
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const H = 36;
+      const MID = H / 2;
+      const GAP = 7; // Signature M3 stop-gap around the vertical pill thumb
+      const WAVELENGTH = 24;
+      const MAX_AMP = 3.6;
+
+      let ratio = 0;
+      let amp = 0;
+      let targetAmp = 0;
+      let phase = 0;
+      let isPlaying = false;
+      let isScrubbing = false;
+      let rafId: number | null = null;
+      let lastTs = 0;
+
+      const drawWave = () => {
+        const W = Math.max(80, Math.round(scrubber.clientWidth || 300));
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+        const pad = 4;
+        const usableW = W - pad * 2;
+        const thumbX = pad + ratio * usableW;
+
+        // Vertical Material 3 pill handle
+        const thumbW = isScrubbing ? 5 : 4;
+        const thumbH = isScrubbing ? 26 : 22;
+        thumbRect.setAttribute('width', String(thumbW));
+        thumbRect.setAttribute('height', String(thumbH));
+        thumbRect.setAttribute('rx', String(thumbW / 2));
+        thumbRect.setAttribute('x', (thumbX - thumbW / 2).toFixed(2));
+        thumbRect.setAttribute('y', (MID - thumbH / 2).toFixed(2));
+
+        // Active (played) Material 3 wavy track
+        const activeEnd = Math.max(pad, thumbX - GAP);
+        if (activeEnd > pad + 2) {
+          if (amp < 0.08) {
+            activePath.setAttribute('d', `M ${pad} ${MID} L ${activeEnd.toFixed(2)} ${MID}`);
+          } else {
+            const step = 3;
+            let d = '';
+            for (let x = pad; x <= activeEnd; x += step) {
+              // Gentle taper right near the thumb so the wave meets the gap cleanly
+              const distToEnd = activeEnd - x;
+              const taper = distToEnd < 10 ? distToEnd / 10 : 1;
+              const y = MID + Math.sin(((x - pad) / WAVELENGTH) * Math.PI * 2 - phase) * amp * taper;
+              d += (x === pad ? 'M ' : ' L ') + `${x.toFixed(1)} ${y.toFixed(2)}`;
+            }
+            const endY = MID;
+            d += ` L ${activeEnd.toFixed(2)} ${endY.toFixed(2)}`;
+            activePath.setAttribute('d', d);
+          }
+          activePath.style.display = '';
+        } else {
+          activePath.style.display = 'none';
+        }
+
+        // Inactive (unplayed) straight track
+        const inactiveStart = Math.min(W - pad, thumbX + GAP);
+        if (W - pad - inactiveStart > 2) {
+          inactivePath.setAttribute('d', `M ${inactiveStart.toFixed(2)} ${MID} L ${W - pad} ${MID}`);
+          inactivePath.style.display = '';
+        } else {
+          inactivePath.style.display = 'none';
+        }
+
+        // Subtle M3 stop-indicator dot at track end
+        endDot.setAttribute('cx', String(W - pad));
+        endDot.setAttribute('cy', String(MID));
+        endDot.style.display = ratio < 0.985 ? '' : 'none';
+      };
+
+      const startLoop = () => {
+        if (rafId !== null) return;
+        lastTs = performance.now();
+        const tick = (now: number) => {
+          const dt = Math.min(0.05, (now - lastTs) / 1000);
+          lastTs = now;
+
+          // Smooth amplitude ease between flat (paused) and wavy (playing)
+          amp += (targetAmp - amp) * Math.min(1, dt * 8);
+          if (isPlaying && !reduced) {
+            phase = (phase + dt * 3.8) % (Math.PI * 2);
+          }
+
+          drawWave();
+
+          if (isPlaying || Math.abs(targetAmp - amp) > 0.04) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            amp = targetAmp;
+            drawWave();
+            rafId = null;
+          }
+        };
+        rafId = requestAnimationFrame(tick);
+      };
+
+      drawWave();
+
+      let ro: ResizeObserver | null = null;
+      if (typeof ResizeObserver !== 'undefined') {
+        ro = new ResizeObserver(drawWave);
+        ro.observe(scrubber);
+      }
+
       if (root.dataset.hasAudio !== '1') return;
 
       const audio = root.querySelector<HTMLAudioElement>('[data-rp-audio]');
       const playBtn = root.querySelector<HTMLButtonElement>('[data-rp-play]');
-      const wave = root.querySelector<HTMLElement>('[data-rp-wave]');
-      const timeEl = root.querySelector<HTMLElement>('[data-rp-time]');
       const rateBtn = root.querySelector<HTMLButtonElement>('[data-rp-rate]');
       const skipBtns = root.querySelectorAll<HTMLButtonElement>('[data-rp-skip]');
-      const bars = Array.from(root.querySelectorAll<HTMLElement>('.radio-bar'));
-
-      if (!audio || !playBtn || !wave || !timeEl) return;
+      if (!audio || !playBtn) return;
 
       const RATES = [1, 1.25, 1.5];
       let rateIdx = 0;
 
-      const renderProgress = () => {
+      const syncTimeUI = () => {
         const dur = audio.duration || 0;
         const cur = audio.currentTime || 0;
-        const ratio = dur > 0 ? Math.min(1, Math.max(0, cur / dur)) : 0;
-        const litCount = Math.round(ratio * bars.length);
-        bars.forEach((b, idx) => b.classList.toggle('is-played', idx < litCount));
-        wave.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
-        timeEl.textContent = `${formatTime(cur)} / ${dur > 0 ? formatTime(dur) : '--:--'}`;
+        ratio = dur > 0 ? Math.min(1, Math.max(0, cur / dur)) : 0;
+        scrubber.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+        if (curEl) curEl.textContent = formatTime(cur);
+        if (durEl && dur > 0) durEl.textContent = formatTime(dur);
+        drawWave();
       };
 
       const setPlayingUI = (playing: boolean) => {
+        isPlaying = playing;
+        targetAmp = playing ? MAX_AMP : 0;
         root.classList.toggle('is-playing', playing);
         playBtn.setAttribute('aria-label', playing ? 'Pause interview' : 'Play interview');
+        if (statusEl) {
+          statusEl.textContent = playing ? 'Playing in-site' : 'Paused';
+        }
         getSound().setVideoDucking(playing);
+        startLoop();
       };
 
       playBtn.addEventListener('click', () => {
@@ -463,16 +646,19 @@ const BARS = [
 
       audio.addEventListener('play', () => setPlayingUI(true));
       audio.addEventListener('pause', () => setPlayingUI(false));
-      audio.addEventListener('ended', () => setPlayingUI(false));
-      audio.addEventListener('loadedmetadata', renderProgress);
-      audio.addEventListener('timeupdate', renderProgress);
+      audio.addEventListener('ended', () => {
+        setPlayingUI(false);
+        if (statusEl) statusEl.textContent = 'Finished';
+      });
+      audio.addEventListener('loadedmetadata', syncTimeUI);
+      audio.addEventListener('timeupdate', syncTimeUI);
 
       skipBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           const delta = Number(btn.dataset.rpSkip || 0);
           const dur = audio.duration || 0;
           audio.currentTime = Math.max(0, Math.min(dur || Infinity, audio.currentTime + delta));
-          renderProgress();
+          syncTimeUI();
         });
       });
 
@@ -485,36 +671,41 @@ const BARS = [
       const seekFromClientX = (clientX: number) => {
         const dur = audio.duration;
         if (!dur || !Number.isFinite(dur)) return;
-        const rect = wave.getBoundingClientRect();
+        const rect = scrubber.getBoundingClientRect();
         const pct = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
         audio.currentTime = pct * dur;
-        renderProgress();
+        syncTimeUI();
       };
 
-      let scrubbing = false;
-      wave.addEventListener('pointerdown', (e) => {
-        scrubbing = true;
+      scrubber.addEventListener('pointerdown', (e) => {
+        isScrubbing = true;
+        scrubber.classList.add('is-scrubbing');
         seekFromClientX(e.clientX);
-        try { wave.setPointerCapture(e.pointerId); } catch {}
+        try { scrubber.setPointerCapture(e.pointerId); } catch {}
       });
-      wave.addEventListener('pointermove', (e) => {
-        if (scrubbing) seekFromClientX(e.clientX);
+      scrubber.addEventListener('pointermove', (e) => {
+        if (isScrubbing) seekFromClientX(e.clientX);
       });
-      const stopScrub = () => { scrubbing = false; };
-      wave.addEventListener('pointerup', stopScrub);
-      wave.addEventListener('pointercancel', stopScrub);
+      const stopScrub = () => {
+        if (!isScrubbing) return;
+        isScrubbing = false;
+        scrubber.classList.remove('is-scrubbing');
+        drawWave();
+      };
+      scrubber.addEventListener('pointerup', stopScrub);
+      scrubber.addEventListener('pointercancel', stopScrub);
 
-      wave.addEventListener('keydown', (e) => {
+      scrubber.addEventListener('keydown', (e) => {
         const dur = audio.duration;
         if (!dur) return;
         if (e.key === 'ArrowRight') {
           e.preventDefault();
           audio.currentTime = Math.min(dur, audio.currentTime + 10);
-          renderProgress();
+          syncTimeUI();
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
           audio.currentTime = Math.max(0, audio.currentTime - 10);
-          renderProgress();
+          syncTimeUI();
         } else if (e.key === ' ') {
           e.preventDefault();
           playBtn.click();
@@ -524,6 +715,8 @@ const BARS = [
       document.addEventListener(
         'astro:before-swap',
         () => {
+          if (rafId !== null) cancelAnimationFrame(rafId);
+          ro?.disconnect();
           if (!audio.paused) {
             audio.pause();
             getSound().setVideoDucking(false);

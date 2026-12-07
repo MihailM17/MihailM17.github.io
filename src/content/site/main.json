@@ -1,5 +1,5 @@
 {
-  "siteTitle": "Mihail Mihaylov — Film Student, Director & Editor",
+  "siteTitle": "Mihail Mihaylov | Film Student, Director & Editor",
   "hero": {
     "eyebrow": "Mihail Mihaylov · Sofia, Bulgaria",
     "titleLine1": "Mihail",
@@ -57,8 +57,8 @@
           "gallery": [
             { "src": "/goodgame-director-vision-mixer.jpg", "caption": "Live vision mixing at the ATEM switcher desk", "alt": "Mihail at the vision mixer control" },
             { "src": "/goodgame-operating-ronin.jpg", "caption": "Operating Lumix camera on DJI Ronin stabilizer", "alt": "Operating Lumix on Ronin" },
-            { "src": "/vivacom-game-on-group-picture.jpg", "caption": "Vivacom Game-ON — Broadcast crew group photo", "alt": "Vivacom Game-ON crew group photo" },
-            { "src": "/goodgame-team-group-photo.jpg", "caption": "Good Game Festival — Broadcast crew & university colleagues", "alt": "Good Game Festival crew group photo" }
+            { "src": "/vivacom-game-on-group-picture.jpg", "caption": "Vivacom Game-ON · Broadcast crew group photo", "alt": "Vivacom Game-ON crew group photo" },
+            { "src": "/goodgame-team-group-photo.jpg", "caption": "Good Game Festival · Broadcast crew & university colleagues", "alt": "Good Game Festival crew group photo" }
           ]
         }
       },

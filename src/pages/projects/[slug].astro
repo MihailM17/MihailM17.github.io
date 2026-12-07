@@ -68,7 +68,7 @@ const galleryItems = await Promise.all(
 ---
 
 <Layout
-  title={`${displayTitle} (${projectData.year}) — Mihail Mihaylov`}
+  title={`${displayTitle} (${projectData.year}) | Mihail Mihaylov`}
   description={projectData.synopsis}
   ogImage={ogCover || '/og-cover.jpg'}
   ogType="article"
@@ -109,7 +109,7 @@ const galleryItems = await Promise.all(
             <a
               href={gradeUrl}
               data-video-url={gradeUrl}
-              data-video-title={`${displayTitle} — Grade breakdown`}
+              data-video-title={`${displayTitle}: Grade breakdown`}
               target="_blank"
               rel="noopener noreferrer"
               class="pill-btn pill-btn--secondary"
@@ -190,7 +190,7 @@ const galleryItems = await Promise.all(
               <a
                 href={gradeUrl}
                 data-video-url={gradeUrl}
-                data-video-title={`${displayTitle} — Grade breakdown`}
+                data-video-title={`${displayTitle}: Grade breakdown`}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="pill-btn pill-btn--secondary"
@@ -297,7 +297,7 @@ const galleryItems = await Promise.all(
             <a
               href={gradeUrl}
               data-inline-video={gradeUrl}
-              data-video-title={`${displayTitle} — Grade breakdown`}
+              data-video-title={`${displayTitle}: Grade breakdown`}
               target="_blank"
               rel="noopener noreferrer"
               class="project-cover"
