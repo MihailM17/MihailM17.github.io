@@ -23,7 +23,7 @@
     { "label": "Location", "value": "Vitosha, Sofia" },
     { "label": "Collab", "value": "NBU × UCF - made in 28 days" },
     { "label": "Tools", "value": "DaVinci Resolve, Sony FX3" },
-    { "label": "Featured", "value": "БНР Radio Sofia · BTA · Kinematograf · Sofia.bg" }
+    { "label": "Featured", "value": "БНР Radio Sofia · Kinematograf · Novinite · Sofia.bg" }
   ],
   "radioInterview": {
     "station": "БНР — Радио София",
@@ -42,13 +42,6 @@
       "title": "Featured documentary & spotlight",
       "description": "Selected and published on Kinematograf.bg, introducing the film to a wider Bulgarian cinema audience.",
       "url": "https://kinematograf.bg/the-silent-lifts-of-vitosha-film"
-    },
-    {
-      "outlet": "BTA — Bulgarian News Agency",
-      "category": "National Wire",
-      "title": "Official news agency release",
-      "description": "Covered by Bulgaria's national press agency on the joint NBU × UCF documentary exploring Vitosha's lifts.",
-      "url": "https://www.bta.bg/bg/news/bulgaria/oficial-messages/1261146-so-balgarski-i-amerikanski-studenti-sazdadoha-dokumentalen-film-za-liftovete-na"
     },
     {
       "outlet": "Novinite.com",
