@@ -1,0 +1,27 @@
+{
+  "slug": "svobodata-v-teatara",
+  "index": "06",
+  "title": "Свободата в Театъра",
+  "titleEn": "Freedom in Theatre",
+  "year": "2025",
+  "kicker": "Documentary Reportage · AD, Sound & Co-Editor",
+  "meta": "6 min · Ателие 313 · ДепартаментЪТ, NBU",
+  "youtubeUrl": "https://youtu.be/33rhA3lJcKo",
+  "thumb": "https://img.youtube.com/vi/33rhA3lJcKo/maxresdefault.jpg",
+  "cover": "https://img.youtube.com/vi/33rhA3lJcKo/maxresdefault.jpg",
+  "synopsis": "A cultural reportage on Sofia theatre Ателие 313 and its play 'Пиано на Луната', filmed during our second year for ДепартаментЪТ at New Bulgarian University.",
+  "story": [
+    "Filmed during my second year at New Bulgarian University for the student broadcast program ДепартаментЪТ, Свободата в Театъра visits Sofia's Theatre Atelier 313 for a look inside their production 'Пиано на Луната' (Piano on the Moon).",
+    "It was an early chance to work inside a full multi-role student television crew alongside hosts, studio camera operators, a live vision mixer, and set designers. I stepped into three different roles across production and post: Assistant Director on set, Sound alongside Alex Atanasov, and Co-Editor with Antoaneta Karakasheva."
+  ],
+  "specs": [
+    { "label": "Role", "value": "Assistant Director, Sound & Co-Editor" },
+    { "label": "Duration", "value": "6 min" },
+    { "label": "Subject", "value": "Театър Ателие 313 · Пиано на Луната" },
+    { "label": "Program", "value": "ДепартаментЪТ · 2nd year, NBU" },
+    { "label": "Director", "value": "Каиа-София Иванова" }
+  ],
+  "gallery": [
+    { "src": "https://img.youtube.com/vi/33rhA3lJcKo/maxresdefault.jpg", "caption": "Свободата в Театъра - Ателие 313", "alt": "Still from Свободата в Театъра reportage at Theatre Atelier 313" }
+  ]
+}

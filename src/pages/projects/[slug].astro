@@ -22,6 +22,7 @@ const ORDER: Record<string, number> = {
   'zasnet': 3,
   'remake-season-2': 4,
   'eastern-wind': 5,
+  'svobodata-v-teatara': 6,
 };
 const allProjects = (await getCollection('projects')).sort(
   (a, b) => (ORDER[a.data.slug] ?? 999) - (ORDER[b.data.slug] ?? 999),

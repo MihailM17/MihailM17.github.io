@@ -52,7 +52,7 @@ const ACCENT = {
 };
 
 // Hand-stacked micro offset, one per shelf position (in px).
-const MICRO = [-2, 2, -1, 3, -3, 1, -2, 2, -1];
+const MICRO = [-2, 2, -1, 3, -3, 1, -2, 2, -1, 2];
 
 // YouTube serves hqdefault for every video, so it is a safe second attempt.
 const youTubeFallback = (src: unknown) =>
@@ -82,6 +82,7 @@ const DISC_COLORS: Record<string, { r: number; g: number; b: number; hex: string
   'eastern-wind':         { r: 108, g: 130, b: 112, hex: '#6c8270' }, // Misty mountain pine sage
   'timeless-ep1':         { r: 36, g: 118, b: 198, hex: '#2476c6' }, // Soap bubbles winter cobalt blue
   'timeless-ep2':         { r: 74, g: 142, b: 130, hex: '#4a8e82' }, // Koleloto teal & warm illustration
+  'svobodata-v-teatara':  { r: 168, g: 112, b: 68, hex: '#a87044' }, // Warm stage tungsten amber
 };
 
 const filmDiscs = await Promise.all(
@@ -223,6 +224,7 @@ const DISC_ORDER = [
   'eastern-wind',
   'timeless-ep1',
   'timeless-ep2',
+  'svobodata-v-teatara',
 ];
 
 const discOrderIndex = (id: string) => {
@@ -241,6 +243,7 @@ const ENGLISH_SUBTITLES: Record<string, string> = {
   'remake-season-2': 'The Remake S2',
   'timeless-ep1': 'Soap Bubbles',
   'timeless-ep2': 'The Bicycle',
+  'svobodata-v-teatara': 'Freedom in Theatre',
 };
 
 const discs = await Promise.all(
