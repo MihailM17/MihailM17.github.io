@@ -262,6 +262,8 @@ for (const d of discs) {
   categoryCounts[d.category] = (categoryCounts[d.category] || 0) + 1;
 }
 
+const PAGE_SIZE = 5;
+const totalPages = Math.max(1, Math.ceil(discs.length / PAGE_SIZE));
 const total = String(discs.length).padStart(2, '0');
 const initialDisc = discs[0];
 const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
@@ -318,7 +320,7 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
           >
             {discs.map((disc, i) => (
               <div
-                class={`cd-slot ${i === 0 ? 'is-empty' : ''}`}
+                class={`cd-slot ${i === 0 ? 'is-empty' : ''} ${i >= PAGE_SIZE ? 'is-paged-out' : ''}`}
                 data-id={disc.catalog}
                 data-index={i}
                 data-category={disc.category}
@@ -368,6 +370,36 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
           </div>
 
           <div class="cd-plinth" aria-hidden="true"></div>
+
+          <div
+            class="cd-pager"
+            data-cd-pager
+            hidden={totalPages <= 1}
+            role="group"
+            aria-label="Catalogue shelf pages"
+          >
+            <button
+              type="button"
+              class="cd-page-btn"
+              data-cd-page-prev
+              aria-label="Previous catalogue shelf"
+            >
+              <span aria-hidden="true">←</span>
+              <span>Prev</span>
+            </button>
+            <span class="cd-page-status" data-cd-page-status>
+              Shelf 01 / {String(totalPages).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              class="cd-page-btn"
+              data-cd-page-next
+              aria-label="Next catalogue shelf"
+            >
+              <span>Next</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
 
           <p class="cd-hint">
             Click a disc to load it into the bay · click the empty slot to return it
@@ -704,8 +736,52 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
     pointer-events: none;
   }
 
+  .cd-pager {
+    margin-top: 1.05rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .cd-pager[hidden] {
+    display: none;
+  }
+  .cd-page-btn {
+    min-height: 44px;
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(24, 19, 16, 0.72);
+    color: var(--ecru);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.18s ease;
+  }
+  .cd-page-btn:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+    background: rgba(212, 162, 76, 0.09);
+  }
+  .cd-page-btn:active {
+    transform: scale(0.97);
+  }
+  .cd-page-status {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ash);
+    font-variant-numeric: tabular-nums;
+  }
+
   .cd-hint {
-    margin-top: 1.25rem;
+    margin-top: 1rem;
     font-family: var(--font-mono);
     font-size: 0.75rem;
     line-height: 1.55;
@@ -725,8 +801,73 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
     width: 100%;
     transition: transform 0.34s var(--cd-ease);
   }
-  .cd-slot.is-filtered-out {
+  .cd-slot.is-filtered-out,
+  .cd-slot.is-paged-out {
     display: none;
+  }
+
+  /* Staggered mechanical wave transition when switching catalogue shelves */
+  @keyframes cdWaveOutLeft {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(-26px, 0, 0) scale(0.985);
+    }
+  }
+  @keyframes cdWaveOutRight {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(26px, 0, 0) scale(0.985);
+    }
+  }
+  @keyframes cdWaveInFromRight {
+    0% {
+      opacity: 0;
+      transform: translate3d(28px, 0, 0) scale(0.985);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+  @keyframes cdWaveInFromLeft {
+    0% {
+      opacity: 0;
+      transform: translate3d(-28px, 0, 0) scale(0.985);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+  .cd-slot.wave-out-left {
+    animation: cdWaveOutLeft 0.2s cubic-bezier(0.4, 0, 1, 1) var(--wave-delay, 0ms) both;
+    pointer-events: none;
+  }
+  .cd-slot.wave-out-right {
+    animation: cdWaveOutRight 0.2s cubic-bezier(0.4, 0, 1, 1) var(--wave-delay, 0ms) both;
+    pointer-events: none;
+  }
+  .cd-slot.wave-in-right {
+    animation: cdWaveInFromRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) var(--wave-delay, 0ms) both;
+  }
+  .cd-slot.wave-in-left {
+    animation: cdWaveInFromLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) var(--wave-delay, 0ms) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cd-slot.wave-out-left,
+    .cd-slot.wave-out-right,
+    .cd-slot.wave-in-right,
+    .cd-slot.wave-in-left {
+      animation: none !important;
+    }
   }
   .cd-slot.part-up {
     transform: translateY(-2.5px);
@@ -1939,17 +2080,118 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
     const btnNext = root.querySelector('[data-cd-next]') as HTMLButtonElement | null;
     const counterEl = root.querySelector('[data-cd-counter]') as HTMLElement | null;
     const stackLabelEl = root.querySelector('[data-cd-stack-label]') as HTMLElement | null;
+    const pagerEl = root.querySelector('[data-cd-pager]') as HTMLElement | null;
+    const btnPagePrev = root.querySelector('[data-cd-page-prev]') as HTMLButtonElement | null;
+    const btnPageNext = root.querySelector('[data-cd-page-next]') as HTMLButtonElement | null;
+    const pageStatusEl = root.querySelector('[data-cd-page-status]') as HTMLElement | null;
     const filterBtns = Array.from(root.querySelectorAll('[data-cd-filter]')) as HTMLButtonElement[];
 
     if (!towerEl || !bayEl || !panelEl) return;
 
     const sound = getSound();
+    const PAGE_SIZE = 5;
 
     let activeCategory = 'all';
+    let currentPage = 0;
+    let pageSwapTimer: ReturnType<typeof setTimeout> | null = null;
+    let pageCleanTimer: ReturnType<typeof setTimeout> | null = null;
+
     const visibleIndices = (): number[] =>
       DISCS.map((d, i) => (activeCategory === 'all' || d.category === activeCategory ? i : -1)).filter(
         (i) => i !== -1,
       );
+
+    const totalPagesFor = (vis: number[]) => Math.max(1, Math.ceil(vis.length / PAGE_SIZE));
+
+    const updatePagerUI = (vis: number[]) => {
+      const pages = totalPagesFor(vis);
+      if (pagerEl) pagerEl.hidden = pages <= 1;
+      if (pageStatusEl) {
+        pageStatusEl.textContent = `Shelf ${String(currentPage + 1).padStart(2, '0')} / ${String(pages).padStart(2, '0')}`;
+      }
+    };
+
+    const clearWaveClasses = () => {
+      towerEl.querySelectorAll<HTMLElement>('.cd-slot').forEach((el) => {
+        el.classList.remove('wave-out-left', 'wave-out-right', 'wave-in-right', 'wave-in-left');
+        el.style.removeProperty('--wave-delay');
+      });
+    };
+
+    const applyPageSlots = (page: number, vis: number[]) => {
+      const start = page * PAGE_SIZE;
+      const pageSet = new Set(vis.slice(start, start + PAGE_SIZE));
+      towerEl.querySelectorAll<HTMLElement>('.cd-slot').forEach((el) => {
+        const idx = Number(el.dataset.index);
+        const inCat = activeCategory === 'all' || (el.dataset.category || '') === activeCategory;
+        el.classList.toggle('is-filtered-out', !inCat);
+        el.classList.toggle('is-paged-out', inCat && !pageSet.has(idx));
+      });
+    };
+
+    const runIncomingWave = (dir: -1 | 1, skipIdx = -1) => {
+      if (reduced) return;
+      const inCls = dir >= 0 ? 'wave-in-right' : 'wave-in-left';
+      const shown = Array.from(towerEl.querySelectorAll<HTMLElement>('.cd-slot')).filter(
+        (el) => !el.classList.contains('is-filtered-out') && !el.classList.contains('is-paged-out'),
+      );
+      shown.forEach((el, pos) => {
+        if (Number(el.dataset.index) === skipIdx) return;
+        el.style.setProperty('--wave-delay', `${pos * 38}ms`);
+        el.classList.add(inCls);
+      });
+      pageCleanTimer = setTimeout(() => {
+        clearWaveClasses();
+        towerEl.style.minHeight = '';
+      }, 360 + shown.length * 40);
+    };
+
+    const setShelfPage = (nextPage: number, dir: -1 | 1, immediate = false, skipIdx = -1) => {
+      const vis = visibleIndices();
+      const pages = totalPagesFor(vis);
+      const clamped = ((nextPage % pages) + pages) % pages;
+      if (clamped === currentPage && !immediate) return;
+
+      if (pageSwapTimer) clearTimeout(pageSwapTimer);
+      if (pageCleanTimer) clearTimeout(pageCleanTimer);
+      clearParting();
+      clearMobileCenterHover();
+
+      if (reduced || immediate) {
+        clearWaveClasses();
+        currentPage = clamped;
+        applyPageSlots(currentPage, vis);
+        updatePagerUI(vis);
+        if (!reduced) {
+          void towerEl.offsetWidth;
+          runIncomingWave(dir, skipIdx);
+        }
+        return;
+      }
+
+      // Lock height during two-stage mechanical wave swap so layout below never shifts
+      towerEl.style.minHeight = `${towerEl.offsetHeight}px`;
+      clearWaveClasses();
+
+      const outCls = dir >= 0 ? 'wave-out-left' : 'wave-out-right';
+      const outgoing = Array.from(towerEl.querySelectorAll<HTMLElement>('.cd-slot')).filter(
+        (el) => !el.classList.contains('is-filtered-out') && !el.classList.contains('is-paged-out'),
+      );
+      outgoing.forEach((el, pos) => {
+        el.style.setProperty('--wave-delay', `${pos * 32}ms`);
+        el.classList.add(outCls);
+      });
+
+      const outWait = Math.min(240, 150 + outgoing.length * 22);
+      pageSwapTimer = setTimeout(() => {
+        clearWaveClasses();
+        currentPage = clamped;
+        applyPageSlots(currentPage, vis);
+        updatePagerUI(vis);
+        void towerEl.offsetWidth;
+        runIncomingWave(dir);
+      }, outWait);
+    };
 
     // Track active aura layer & last color key so duplicate calls never re-trigger a flash
     let activeAuraLayer: 'a' | 'b' = 'a';
@@ -1996,7 +2238,9 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
     // ---------------------------------------------------------------- tower
     function applyParting(centerIdx: number) {
       const visibleSlots = Array.from(towerEl.children).filter(
-        (child) => !(child as HTMLElement).classList.contains('is-filtered-out'),
+        (child) =>
+          !(child as HTMLElement).classList.contains('is-filtered-out') &&
+          !(child as HTMLElement).classList.contains('is-paged-out'),
       ) as HTMLElement[];
       const pos = visibleSlots.findIndex((el) => Number(el.dataset.index) === centerIdx);
       Array.from(towerEl.children).forEach((child) => {
@@ -2833,6 +3077,17 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
 
       if (pendingLaunch) clearTimeout(pendingLaunch);
 
+      // Keep the target disc's shelf page visible (with wave on sibling slots) before launching
+      const vis = visibleIndices();
+      const visPos = vis.indexOf(idx);
+      if (visPos !== -1) {
+        const targetPage = Math.floor(visPos / PAGE_SIZE);
+        if (targetPage !== currentPage) {
+          const dir: -1 | 1 = targetPage > currentPage ? 1 : -1;
+          setShelfPage(targetPage, dir, true, idx);
+        }
+      }
+
       // On small screens, clear virtual hover and bring the bay into view so the docking is visible.
       if (window.innerWidth < 1024) {
         clearMobileCenterHover();
@@ -2903,12 +3158,20 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
 
       clearMobileCenterHover();
       clearParting();
-      towerEl.querySelectorAll('.cd-slot').forEach((slot) => {
-        const el = slot as HTMLElement;
-        const cat = el.dataset.category || '';
-        const match = activeCategory === 'all' || cat === activeCategory;
-        el.classList.toggle('is-filtered-out', !match);
-      });
+      if (pageSwapTimer) clearTimeout(pageSwapTimer);
+      if (pageCleanTimer) clearTimeout(pageCleanTimer);
+      clearWaveClasses();
+      towerEl.style.minHeight = '';
+
+      // Pick page containing activeIndex if still visible, otherwise Shelf 01
+      const activePos = vis.indexOf(activeIndex);
+      currentPage = activePos !== -1 ? Math.floor(activePos / PAGE_SIZE) : 0;
+      applyPageSlots(currentPage, vis);
+      updatePagerUI(vis);
+      if (!reduced) {
+        void towerEl.offsetWidth;
+        runIncomingWave(1, activeIndex);
+      }
 
       // Keep the active disc if it belongs to the chosen category; otherwise load the first visible disc
       if (activeIndex !== -1 && vis.includes(activeIndex)) {
@@ -2919,6 +3182,15 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
         returnToStack(null, true);
       }
     }
+
+    btnPagePrev?.addEventListener('click', () => {
+      sound.playStep(-1);
+      setShelfPage(currentPage - 1, -1);
+    });
+    btnPageNext?.addEventListener('click', () => {
+      sound.playStep(1);
+      setShelfPage(currentPage + 1, 1);
+    });
 
     filterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2974,7 +3246,12 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
       let bestDist = 44; // px tolerance around vertical screen center
       towerEl.querySelectorAll('.cd-slot').forEach((slot) => {
         const el = slot as HTMLElement;
-        if (el.classList.contains('is-filtered-out') || el.classList.contains('is-empty')) return;
+        if (
+          el.classList.contains('is-filtered-out') ||
+          el.classList.contains('is-paged-out') ||
+          el.classList.contains('is-empty')
+        )
+          return;
         const r = el.getBoundingClientRect();
         if (r.height < 4) return;
         const dist = Math.abs(r.top + r.height / 2 - midY);
@@ -3078,6 +3355,8 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
     teardown = () => {
       if (pendingLaunch) clearTimeout(pendingLaunch);
       if (panelSwap) clearTimeout(panelSwap);
+      if (pageSwapTimer) clearTimeout(pageSwapTimer);
+      if (pageCleanTimer) clearTimeout(pageCleanTimer);
       if (syncRafId !== null) cancelAnimationFrame(syncRafId);
       if (mobileHoverRafId !== null) cancelAnimationFrame(mobileHoverRafId);
       ro?.disconnect();
