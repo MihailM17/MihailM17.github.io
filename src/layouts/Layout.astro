@@ -38,6 +38,8 @@ const absoluteOgImage = /^https?:\/\//i.test(ogImage)
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content={description}>
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
 <meta name="theme-color" content="#1C1614">
 <link rel="canonical" href={canonicalUrl}>
 
@@ -65,6 +67,7 @@ const absoluteOgImage = /^https?:\/\//i.test(ogImage)
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Newsreader:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style is:global>
   :root {
+    color-scheme: dark;
     /* Core Darkroom Palette */
     --ink: #1C1614;
     --ink-2: #251E1A;
