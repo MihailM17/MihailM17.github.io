@@ -6,6 +6,7 @@
 // ============================================================================
 import { getCollection } from 'astro:content';
 import { optimizeMediaUrl } from '../lib/media';
+import { getYouTubeViews } from '../lib/youtube';
 
 interface Props {
   id?: string;
@@ -83,33 +84,39 @@ const DISC_COLORS: Record<string, { r: number; g: number; b: number; hex: string
   'timeless-ep2':         { r: 74, g: 142, b: 130, hex: '#4a8e82' }, // Koleloto teal & warm illustration
 };
 
-const filmDiscs = allProjects.map((entry) => {
-  const d = entry.data;
-  const displayTitle =
-    d.slug === 'silent-lifts-vitosha' && d.titleEn ? d.titleEn : d.title;
-  const color = DISC_COLORS[d.slug] || { r: 212, g: 162, b: 76, hex: '#D4A24C' };
-  const category = classifyProject(d.slug, d.kicker);
-  const customCover = CUSTOM_COVERS[d.slug];
-  return {
-    id: d.slug,
-    kind: 'film',
-    category,
-    categoryLabel: CATEGORY_LABELS[category],
-    title: displayTitle,
-    year: d.year,
-    role: d.kicker,
-    format: d.meta,
-    description: d.synopsis,
-    cover: customCover || d.thumb,
-    fallback: customCover ? d.thumb : youTubeFallback(d.thumb),
-    customArt: Boolean(customCover),
-    href: `/projects/${d.slug}`,
-    watchUrl: d.youtubeUrl,
-    accent: ACCENT.film.hex,
-    glow: `rgba(${color.r}, ${color.g}, ${color.b}, 0.42)`,
-    avg: color,
-  };
-});
+const filmDiscs = await Promise.all(
+  allProjects.map(async (entry) => {
+    const d = entry.data;
+    const displayTitle =
+      d.slug === 'silent-lifts-vitosha' && d.titleEn ? d.titleEn : d.title;
+    const color = DISC_COLORS[d.slug] || { r: 212, g: 162, b: 76, hex: '#D4A24C' };
+    const category = classifyProject(d.slug, d.kicker);
+    const customCover = CUSTOM_COVERS[d.slug];
+    const views = d.minViews ? await getYouTubeViews(d.youtubeUrl, d.minViews) : null;
+    const formatLine = views
+      ? `11 min · ${views.formatted} views · БНР Radio Sofia`
+      : d.meta;
+    return {
+      id: d.slug,
+      kind: 'film',
+      category,
+      categoryLabel: CATEGORY_LABELS[category],
+      title: displayTitle,
+      year: d.year,
+      role: d.kicker,
+      format: formatLine,
+      description: d.synopsis,
+      cover: customCover || d.thumb,
+      fallback: customCover ? d.thumb : youTubeFallback(d.thumb),
+      customArt: Boolean(customCover),
+      href: `/projects/${d.slug}`,
+      watchUrl: d.youtubeUrl,
+      accent: ACCENT.film.hex,
+      glow: `rgba(${color.r}, ${color.g}, ${color.b}, 0.42)`,
+      avg: color,
+    };
+  }),
+);
 
 // Commercial & broadcast productions from site content (zero project data lost)
 const jobs = site?.commercial?.jobs || [];

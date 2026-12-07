@@ -1,0 +1,544 @@
+---
+// In-site Darkroom Radio Interview Audio Player
+// Supports local MP3s (/audio/...) or direct stream URLs, with keyboard-accessible
+// waveform scrubbing, skip controls, playback speed, and automatic ambient music ducking.
+
+interface Props {
+  station: string;
+  title: string;
+  subtitle?: string;
+  date?: string;
+  description?: string;
+  audioSrc?: string;
+  externalUrl?: string;
+  externalLabel?: string;
+  duration?: string;
+}
+
+const {
+  station,
+  title,
+  subtitle,
+  date,
+  description,
+  audioSrc,
+  externalUrl,
+  externalLabel = 'Listen on source',
+  duration,
+} = Astro.props;
+
+const hasAudio = Boolean(audioSrc && audioSrc.trim().length > 0);
+
+// Deterministic acoustic-looking bar heights for the editorial scrub track
+const BARS = [
+  24, 38, 52, 34, 68, 84, 58, 42, 76, 92, 64, 48, 80, 96, 70, 50, 36, 62, 88, 74,
+  46, 56, 90, 78, 60, 40, 72, 86, 64, 44, 54, 82, 94, 68, 48, 38, 66, 78, 52, 34,
+  46, 70, 84, 60, 42, 58, 74, 48, 32, 26,
+];
+---
+
+<div
+  class={`radio-player ${hasAudio ? 'has-audio' : 'is-pending'}`}
+  data-radio-player
+  data-has-audio={hasAudio ? '1' : '0'}
+>
+  <div class="radio-head">
+    <div class="radio-station">
+      <span class="radio-dot" aria-hidden="true"></span>
+      <span class="radio-badge">Radio interview</span>
+      <span class="radio-sep" aria-hidden="true">·</span>
+      <span class="radio-station-name">{station}</span>
+    </div>
+    <div class="radio-head-right">
+      {date && <span class="radio-date">{date}</span>}
+      {externalUrl && (
+        <a
+          href={externalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="radio-ext"
+          data-cursor-hover
+        >
+          {externalLabel} <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+  </div>
+
+  <div class="radio-body">
+    <h3 class="radio-title">{title}</h3>
+    {subtitle && <p class="radio-sub">{subtitle}</p>}
+    {description && <p class="radio-desc">{description}</p>}
+  </div>
+
+  <div class="radio-deck">
+    <button
+      type="button"
+      class="radio-play"
+      data-rp-play
+      disabled={!hasAudio}
+      aria-label={hasAudio ? `Play ${station} interview` : 'Recording upload pending'}
+      data-cursor-hover
+      data-cursor-label={hasAudio ? 'PLAY' : undefined}
+    >
+      <span class="rp-icon-play" aria-hidden="true">▶</span>
+      <span class="rp-icon-pause" aria-hidden="true">❚❚</span>
+    </button>
+
+    <div class="radio-track-wrap">
+      <div
+        class="radio-wave"
+        data-rp-wave
+        role="slider"
+        tabindex={hasAudio ? 0 : -1}
+        aria-label="Seek interview audio"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        aria-disabled={hasAudio ? 'false' : 'true'}
+      >
+        {BARS.map((h, i) => (
+          <span
+            class="radio-bar"
+            data-bar-idx={i}
+            style={`--bar-h: ${h}%;`}
+            aria-hidden="true"
+          ></span>
+        ))}
+      </div>
+
+      <div class="radio-deck-meta">
+        <div class="radio-time" data-rp-time>
+          {hasAudio ? `00:00 / ${duration || '--:--'}` : 'Recording upload pending · plays in-site once live'}
+        </div>
+
+        <div class="radio-tools">
+          <button
+            type="button"
+            class="radio-chip"
+            data-rp-skip="-15"
+            disabled={!hasAudio}
+            aria-label="Rewind 15 seconds"
+          >
+            -15s
+          </button>
+          <button
+            type="button"
+            class="radio-chip"
+            data-rp-skip="15"
+            disabled={!hasAudio}
+            aria-label="Forward 15 seconds"
+          >
+            +15s
+          </button>
+          <button
+            type="button"
+            class="radio-chip"
+            data-rp-rate
+            disabled={!hasAudio}
+            aria-label="Change playback speed"
+          >
+            1×
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {hasAudio && (
+    <audio data-rp-audio preload="metadata" src={audioSrc}></audio>
+  )}
+</div>
+
+<style>
+  .radio-player {
+    background:
+      radial-gradient(ellipse 460px 220px at 8% 0%, rgba(212, 162, 76, 0.09), transparent 65%),
+      var(--surface-1);
+    border: 1px solid rgba(212, 162, 76, 0.34);
+    border-radius: 6px;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
+  }
+  .radio-player.is-playing {
+    border-color: var(--brass);
+  }
+
+  .radio-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .radio-station {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .radio-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brass);
+    flex-shrink: 0;
+  }
+  .radio-player.is-playing .radio-dot {
+    background: var(--accent-coral);
+    box-shadow: 0 0 0 4px rgba(224, 112, 98, 0.22);
+  }
+  .radio-badge {
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .radio-sep {
+    color: var(--ash);
+    opacity: 0.55;
+  }
+  .radio-station-name {
+    color: var(--ecru);
+  }
+
+  .radio-head-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .radio-date {
+    color: var(--ash);
+  }
+  .radio-ext {
+    color: var(--ecru);
+    border-bottom: 1px solid rgba(212, 162, 76, 0.45);
+    padding-bottom: 1px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .radio-ext:hover {
+    color: var(--brass);
+    border-color: var(--brass);
+  }
+
+  .radio-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .radio-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--ecru);
+    margin: 0;
+  }
+  .radio-sub {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ash);
+  }
+  .radio-desc {
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: rgba(239, 230, 216, 0.84);
+    max-width: 64ch;
+    margin-top: 0.2rem;
+  }
+
+  .radio-deck {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 0.95rem 1.05rem;
+    border-radius: 5px;
+    background: var(--surface-0);
+    border: 1px solid var(--border-subtle);
+  }
+  .radio-play {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--brass);
+    background: var(--brass);
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 0.95rem;
+    transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+  }
+  .radio-play:hover:not(:disabled) {
+    background: var(--ecru);
+    border-color: var(--ecru);
+    transform: scale(1.04);
+  }
+  .radio-play:disabled {
+    background: rgba(212, 162, 76, 0.16);
+    border-color: rgba(212, 162, 76, 0.32);
+    color: var(--brass);
+    cursor: default;
+    opacity: 0.72;
+  }
+  .rp-icon-play {
+    margin-left: 2px;
+  }
+  .rp-icon-pause {
+    display: none;
+    letter-spacing: -1px;
+    font-size: 0.85rem;
+  }
+  .radio-player.is-playing .rp-icon-play {
+    display: none;
+  }
+  .radio-player.is-playing .rp-icon-pause {
+    display: inline;
+  }
+
+  .radio-track-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .radio-wave {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    user-select: none;
+    padding-block: 4px;
+  }
+  .radio-player.is-pending .radio-wave {
+    cursor: default;
+    opacity: 0.55;
+  }
+  .radio-bar {
+    flex: 1;
+    height: var(--bar-h, 40%);
+    border-radius: 2px;
+    background: rgba(239, 230, 216, 0.18);
+    transition: background-color 0.12s ease;
+  }
+  .radio-bar.is-played {
+    background: var(--brass);
+  }
+  .radio-wave:hover .radio-bar:not(.is-played) {
+    background: rgba(239, 230, 216, 0.3);
+  }
+
+  .radio-deck-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  .radio-time {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--ash);
+    font-variant-numeric: tabular-nums;
+  }
+  .radio-player.is-playing .radio-time {
+    color: var(--ecru);
+  }
+
+  .radio-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .radio-chip {
+    min-height: 34px;
+    min-width: 44px;
+    padding: 0 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(28, 22, 20, 0.75);
+    color: var(--ecru);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .radio-chip:hover:not(:disabled) {
+    border-color: var(--brass);
+    color: var(--brass);
+  }
+  .radio-chip:disabled {
+    opacity: 0.42;
+    cursor: default;
+  }
+
+  @media (max-width: 640px) {
+    .radio-deck {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.85rem;
+    }
+    .radio-play {
+      align-self: flex-start;
+    }
+    .radio-bar:nth-child(even) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { getSound } from '../lib/sound';
+
+  function formatTime(sec: number): string {
+    if (!Number.isFinite(sec) || sec < 0) return '00:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function initRadioPlayers() {
+    document.querySelectorAll<HTMLElement>('[data-radio-player]').forEach((root) => {
+      if (root.dataset.bound === '1') return;
+      root.dataset.bound = '1';
+
+      if (root.dataset.hasAudio !== '1') return;
+
+      const audio = root.querySelector<HTMLAudioElement>('[data-rp-audio]');
+      const playBtn = root.querySelector<HTMLButtonElement>('[data-rp-play]');
+      const wave = root.querySelector<HTMLElement>('[data-rp-wave]');
+      const timeEl = root.querySelector<HTMLElement>('[data-rp-time]');
+      const rateBtn = root.querySelector<HTMLButtonElement>('[data-rp-rate]');
+      const skipBtns = root.querySelectorAll<HTMLButtonElement>('[data-rp-skip]');
+      const bars = Array.from(root.querySelectorAll<HTMLElement>('.radio-bar'));
+
+      if (!audio || !playBtn || !wave || !timeEl) return;
+
+      const RATES = [1, 1.25, 1.5];
+      let rateIdx = 0;
+
+      const renderProgress = () => {
+        const dur = audio.duration || 0;
+        const cur = audio.currentTime || 0;
+        const ratio = dur > 0 ? Math.min(1, Math.max(0, cur / dur)) : 0;
+        const litCount = Math.round(ratio * bars.length);
+        bars.forEach((b, idx) => b.classList.toggle('is-played', idx < litCount));
+        wave.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+        timeEl.textContent = `${formatTime(cur)} / ${dur > 0 ? formatTime(dur) : '--:--'}`;
+      };
+
+      const setPlayingUI = (playing: boolean) => {
+        root.classList.toggle('is-playing', playing);
+        playBtn.setAttribute('aria-label', playing ? 'Pause interview' : 'Play interview');
+        getSound().setVideoDucking(playing);
+      };
+
+      playBtn.addEventListener('click', () => {
+        if (audio.paused) {
+          audio.play().catch(() => {});
+        } else {
+          audio.pause();
+        }
+      });
+
+      audio.addEventListener('play', () => setPlayingUI(true));
+      audio.addEventListener('pause', () => setPlayingUI(false));
+      audio.addEventListener('ended', () => setPlayingUI(false));
+      audio.addEventListener('loadedmetadata', renderProgress);
+      audio.addEventListener('timeupdate', renderProgress);
+
+      skipBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.dataset.rpSkip || 0);
+          const dur = audio.duration || 0;
+          audio.currentTime = Math.max(0, Math.min(dur || Infinity, audio.currentTime + delta));
+          renderProgress();
+        });
+      });
+
+      rateBtn?.addEventListener('click', () => {
+        rateIdx = (rateIdx + 1) % RATES.length;
+        audio.playbackRate = RATES[rateIdx];
+        rateBtn.textContent = `${RATES[rateIdx]}×`;
+      });
+
+      const seekFromClientX = (clientX: number) => {
+        const dur = audio.duration;
+        if (!dur || !Number.isFinite(dur)) return;
+        const rect = wave.getBoundingClientRect();
+        const pct = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        audio.currentTime = pct * dur;
+        renderProgress();
+      };
+
+      let scrubbing = false;
+      wave.addEventListener('pointerdown', (e) => {
+        scrubbing = true;
+        seekFromClientX(e.clientX);
+        try { wave.setPointerCapture(e.pointerId); } catch {}
+      });
+      wave.addEventListener('pointermove', (e) => {
+        if (scrubbing) seekFromClientX(e.clientX);
+      });
+      const stopScrub = () => { scrubbing = false; };
+      wave.addEventListener('pointerup', stopScrub);
+      wave.addEventListener('pointercancel', stopScrub);
+
+      wave.addEventListener('keydown', (e) => {
+        const dur = audio.duration;
+        if (!dur) return;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          audio.currentTime = Math.min(dur, audio.currentTime + 10);
+          renderProgress();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          audio.currentTime = Math.max(0, audio.currentTime - 10);
+          renderProgress();
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          playBtn.click();
+        }
+      });
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          if (!audio.paused) {
+            audio.pause();
+            getSound().setVideoDucking(false);
+          }
+        },
+        { once: true },
+      );
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRadioPlayers);
+  } else {
+    initRadioPlayers();
+  }
+  document.addEventListener('astro:page-load', initRadioPlayers);
+  document.addEventListener('astro:after-swap', initRadioPlayers);
+</script>

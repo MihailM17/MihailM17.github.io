@@ -1,6 +1,8 @@
 name: Deploy to GitHub Pages
 on:
   push: { branches: [New-site] }
+  schedule:
+    - cron: '0 4 * * 1' # Weekly Monday refresh (updates YouTube view count)
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
@@ -13,6 +15,8 @@ jobs:
         with: { node-version: "24", cache: npm }
       - run: npm ci
       - run: npm run build
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with: { path: ./dist }

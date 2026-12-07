@@ -5,8 +5,9 @@
   "titleEn": "The Silent Lifts of Vitosha",
   "year": "2026",
   "kicker": "Documentary · Director & Editor",
-  "meta": "11 min · Vitosha, Sofia · In collab with University of Central Florida · 28 days",
+  "meta": "11 min · Vitosha, Sofia · NBU × UCF",
   "youtubeUrl": "https://youtu.be/_ajdklDn5_k",
+  "minViews": 40000,
   "thumb": "https://img.youtube.com/vi/_ajdklDn5_k/maxresdefault.jpg",
   "cover": "https://img.youtube.com/vi/_ajdklDn5_k/maxresdefault.jpg",
   "synopsis": "A documentary film exploring the history and impact of the Vitosha mountain lift closures.",
@@ -21,7 +22,60 @@
     { "label": "Duration", "value": "11 min" },
     { "label": "Location", "value": "Vitosha, Sofia" },
     { "label": "Collab", "value": "NBU × UCF - made in 28 days" },
-    { "label": "Tools", "value": "DaVinci Resolve, Sony FX3" }
+    { "label": "Tools", "value": "DaVinci Resolve, Sony FX3" },
+    { "label": "Featured", "value": "БНР Radio Sofia · BTA · Kinematograf · Sofia.bg" }
+  ],
+  "radioInterview": {
+    "station": "БНР — Радио София",
+    "title": "Interview on The Silent Lifts of Vitosha",
+    "subtitle": "With Gergana Peykova · Bulgarian National Radio (in Bulgarian)",
+    "date": "Dec 7, 2026",
+    "description": "Studio conversation on the making of the film with NBU and University of Central Florida, documenting Vitosha's closed chairlifts, and the public reaction following its release.",
+    "audioSrc": "https://bnrnews.bg/api/media/ab329fdc-4a50-4ba6-a170-a85f289d381d",
+    "externalUrl": "https://bnrnews.bg/sofia/post/568920/studenti-sazdadoha-dokumentalen-film-za-liftovete-na-vitosha",
+    "externalLabel": "bnrnews.bg"
+  },
+  "press": [
+    {
+      "outlet": "Kinematograf",
+      "category": "Curated Platform",
+      "title": "Featured documentary & spotlight",
+      "description": "Selected and published on Kinematograf.bg, introducing the film to a wider Bulgarian cinema audience.",
+      "url": "https://kinematograf.bg/the-silent-lifts-of-vitosha-film"
+    },
+    {
+      "outlet": "BTA — Bulgarian News Agency",
+      "category": "National Wire",
+      "title": "Official news agency release",
+      "description": "Covered by Bulgaria's national press agency on the joint NBU × UCF documentary exploring Vitosha's lifts.",
+      "url": "https://www.bta.bg/bg/news/bulgaria/oficial-messages/1261146-so-balgarski-i-amerikanski-studenti-sazdadoha-dokumentalen-film-za-liftovete-na"
+    },
+    {
+      "outlet": "Novinite.com",
+      "category": "English Press",
+      "title": "New Film Examines the Decline of Vitosha's Ski Lift Network",
+      "description": "English-language coverage highlighting the film's look into the abandoned mountain infrastructure.",
+      "url": "https://www.novinite.com/articles/241885/New+Film+Examines+the+Decline+of+Vitosha%27s+Ski+Lift+Network"
+    },
+    {
+      "outlet": "Sofia Municipality",
+      "category": "Municipal · Sofia.bg",
+      "title": "Published on the official Sofia Municipality portal",
+      "description": "Featured on Sofia.bg as part of the public conversation surrounding the Vitosha mountain lifts.",
+      "url": "https://www.sofia.bg/bg/web/guest/w/8221881"
+    }
+  ],
+  "morePress": [
+    { "outlet": "NBU News", "url": "https://news.nbu.bg/bg/in-the-media/zamlyknalite-liftove-na-vitosha-2026!101317" },
+    { "outlet": "NBU Visual Arts", "url": "https://visualarts.nbu.bg/bg/aktualno/zamlyknalite-liftove-na-vitosha-2026!101317" },
+    { "outlet": "Stolica.bg", "url": "https://stolica.bg/vitosha/studenti-ot-balgariya-i-sasht-zasneha-za-28-dni-dokumentalen-film-za-izostavenite-liftove-na-vitosha" },
+    { "outlet": "DizzyRiders", "url": "https://dizzyriders.bg/post/19523/bylgarski-i-amerikanski-studenti-syzdadoha-dokumentalen-film-za-liftovete-na-vit" },
+    { "outlet": "Afish.bg", "url": "https://afish.bg/%D0%B7%D0%B0%D0%BC%D0%BB%D1%8A%D0%BA%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B5-%D0%BB%D0%B8%D1%84%D1%82%D0%BE%D0%B2%D0%B5-%D0%BD%D0%B0-%D0%B2%D0%B8%D1%82%D0%BE%D1%88%D0%B0-%D0%B5%D0%B4%D0%B8%D0%BD-%D1%84/" },
+    { "outlet": "Stroitelbg", "url": "https://infrastruktura.stroitelbg.bg/obshtini-i-kmetstva/studentski-film-postavya-vaprosa-za-badeshteto-na-liftovete-na-vitosha/" },
+    { "outlet": "Novinarnika", "url": "https://novinarnika.com/sofia/2026/12/04/studenti-ot-bulgaria-i-sasht-zasneha-film-za-sprelite-liftove-na-vitosha" },
+    { "outlet": "Minuta.bg", "url": "https://minuta.bg/news/studenti-ot-balgariya-i-sasht-izsledvat-zamlaknalite-liftove-na-vitosha-video-67a2C4.html" },
+    { "outlet": "PodiumBG", "url": "https://podiumbg.eu/%D0%BD%D0%BE%D0%B2-%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BB%D0%B5%D0%BD-%D1%84%D0%B8%D0%BB%D0%BC-%D0%BD%D0%B0-%D1%81%D1%82%D1%83%D0%B4%D0%B5%D0%BD%D1%82%D0%B8-%D0%BE%D1%82-%D0%B1/" },
+    { "outlet": "Modernlife", "url": "https://modernlife.blog/2026/12/02/%D0%BD%D0%BE%D0%B2-%D0%B4%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D0%BB%D0%B5%D0%BD-%D1%84%D0%B8%D0%BB%D0%BC-%D0%BD%D0%B0-%D1%81%D1%82%D1%83%D0%B4%D0%B5%D0%BD%D1%82%D0%B8-%D0%BE%D1%82-%D0%B1/" }
   ],
   "gallery": [
     { "src": "https://img.youtube.com/vi/_ajdklDn5_k/maxresdefault.jpg", "caption": "Silent Lifts - Ridge", "alt": "Vitosha ridge - Silent Lifts" },

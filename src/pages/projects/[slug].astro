@@ -1,9 +1,11 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Lightbox from '../../components/Lightbox.astro';
+import RadioPlayer from '../../components/RadioPlayer.astro';
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import { resolveMedia, optimizeMediaUrl } from '../../lib/media';
+import { getYouTubeViews } from '../../lib/youtube';
 
 export async function getStaticPaths() {
   const allProjects = await getCollection('projects');
@@ -39,6 +41,22 @@ const gradeId = gradeUrl?.match(/(?:youtu\.be\/|v=)([\w-]{11})/)?.[1];
 
 const coverMedia = resolveMedia(projectData.cover);
 const ogCover = await optimizeMediaUrl(projectData.cover, 1200, 82);
+const views = projectData.minViews
+  ? await getYouTubeViews(projectData.youtubeUrl, projectData.minViews)
+  : null;
+
+const displaySpecs = views
+  ? [
+      ...projectData.specs.filter((s) => s.label !== 'Featured'),
+      { label: 'Views', value: `${views.formatted} on YouTube` },
+      ...projectData.specs.filter((s) => s.label === 'Featured'),
+    ]
+  : projectData.specs;
+
+const radioInterview = projectData.radioInterview;
+const pressItems = projectData.press || [];
+const morePressItems = projectData.morePress || [];
+const hasPressSection = Boolean(radioInterview || pressItems.length > 0 || morePressItems.length > 0);
 
 const galleryItems = await Promise.all(
   (projectData.gallery || []).map(async (img) => ({
@@ -149,7 +167,7 @@ const galleryItems = await Promise.all(
         <aside class="specs-aside">
           <h2 class="aside-heading">Specs</h2>
           <ul>
-            {projectData.specs.map((s) => (
+            {displaySpecs.map((s) => (
               <li>
                 <b>{s.label}</b> <span>{s.value}</span>
               </li>
@@ -193,6 +211,82 @@ const galleryItems = await Promise.all(
         </article>
       </div>
     </section>
+
+    {hasPressSection && (
+      <section id="press" class="section press-section" style="padding-top: 0;">
+        <div class="container">
+          <h2 class="section-subhead">Press &amp; radio</h2>
+          <div class="press-stack">
+            {radioInterview && (
+              <RadioPlayer
+                station={radioInterview.station}
+                title={radioInterview.title}
+                subtitle={radioInterview.subtitle}
+                date={radioInterview.date}
+                description={radioInterview.description}
+                audioSrc={radioInterview.audioSrc}
+                externalUrl={radioInterview.externalUrl}
+                externalLabel={radioInterview.externalLabel}
+                duration={radioInterview.duration}
+              />
+            )}
+
+            {pressItems.length > 0 && (
+              <div class="press-grid">
+                {pressItems.map((item) =>
+                  item.url ? (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="press-card is-link"
+                      data-cursor-hover
+                      data-cursor-label="READ"
+                    >
+                      <span class="press-cat">{item.category}</span>
+                      <h3 class="press-outlet">
+                        {item.outlet} <span aria-hidden="true">↗</span>
+                      </h3>
+                      <p class="press-title">{item.title}</p>
+                      {item.description && <p class="press-desc">{item.description}</p>}
+                    </a>
+                  ) : (
+                    <div class="press-card">
+                      <span class="press-cat">{item.category}</span>
+                      <h3 class="press-outlet">{item.outlet}</h3>
+                      <p class="press-title">{item.title}</p>
+                      {item.description && <p class="press-desc">{item.description}</p>}
+                    </div>
+                  ),
+                )}
+              </div>
+            )}
+
+            {morePressItems.length > 0 && (
+              <div class="press-also">
+                <span class="press-also-label">Also covered by</span>
+                <div class="press-also-links">
+                  {morePressItems.map((m, idx) => (
+                    <>
+                      {idx > 0 && <span class="press-also-sep" aria-hidden="true">·</span>}
+                      <a
+                        href={m.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="press-also-link"
+                        data-cursor-hover
+                      >
+                        {m.outlet} <span aria-hidden="true">↗</span>
+                      </a>
+                    </>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    )}
 
     {gradeUrl && gradeId && (
       <section class="section grade-section" style="padding-top: 0;">
@@ -514,6 +608,94 @@ const galleryItems = await Promise.all(
     font-size: 1.05rem;
     margin-bottom: 1.5rem;
     max-width: 52ch;
+  }
+
+  .press-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .press-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.15rem;
+  }
+  .press-card {
+    background: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 1.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    transition: border-color 0.22s ease, transform 0.22s ease, background-color 0.22s ease;
+  }
+  .press-card.is-link:hover {
+    border-color: var(--brass);
+    background: var(--surface-2);
+    transform: translateY(-2px);
+  }
+  .press-cat {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+  .press-outlet {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1.25;
+    color: var(--ecru);
+    margin: 0.1rem 0 0;
+  }
+  .press-title {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    color: rgba(239, 230, 216, 0.88);
+  }
+  .press-desc {
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--ash);
+    margin-top: 0.2rem;
+  }
+
+  .press-also {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.55rem 1.15rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border-soft);
+  }
+  .press-also-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ash);
+    flex-shrink: 0;
+  }
+  .press-also-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+  .press-also-sep {
+    color: rgba(169, 156, 143, 0.4);
+  }
+  .press-also-link {
+    color: rgba(239, 230, 216, 0.84);
+    transition: color 0.2s ease;
+  }
+  .press-also-link:hover {
+    color: var(--brass);
   }
 
   .gallery-grid {
