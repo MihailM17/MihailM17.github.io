@@ -252,7 +252,7 @@ const discs = await Promise.all(
     subtitleEn: ENGLISH_SUBTITLES[disc.id] || null,
     cover: disc.cover ? await optimizeMediaUrl(disc.cover, 680, 82) : null,
     fallback: disc.fallback ? await optimizeMediaUrl(disc.fallback, 680, 80) : null,
-    catalog: `MM-${String(i + 1).padStart(2, '0')}`,
+    catalog: String(i + 1).padStart(2, '0'),
     microX: MICRO[i % MICRO.length] ?? 0,
   })),
 );
@@ -262,7 +262,7 @@ for (const d of discs) {
   categoryCounts[d.category] = (categoryCounts[d.category] || 0) + 1;
 }
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 6;
 const totalPages = Math.max(1, Math.ceil(discs.length / PAGE_SIZE));
 const total = String(discs.length).padStart(2, '0');
 const initialDisc = discs[0];
@@ -382,28 +382,22 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
               type="button"
               class="cd-page-btn"
               data-cd-page-prev
-              aria-label="Previous catalogue shelf"
+              aria-label="Previous shelf page"
             >
-              <span aria-hidden="true">←</span>
-              <span>Prev</span>
+              <span aria-hidden="true">‹</span>
             </button>
             <span class="cd-page-status" data-cd-page-status>
-              Shelf 01 / {String(totalPages).padStart(2, '0')}
+              Page 1 / {totalPages}
             </span>
             <button
               type="button"
               class="cd-page-btn"
               data-cd-page-next
-              aria-label="Next catalogue shelf"
+              aria-label="Next shelf page"
             >
-              <span>Next</span>
-              <span aria-hidden="true">→</span>
+              <span aria-hidden="true">›</span>
             </button>
           </div>
-
-          <p class="cd-hint">
-            Click a disc to load it into the bay · click the empty slot to return it
-          </p>
         </div>
       </div>
 
@@ -740,27 +734,27 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
     margin-top: 1.05rem;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    justify-content: center;
+    gap: 1rem;
   }
   .cd-pager[hidden] {
     display: none;
   }
   .cd-page-btn {
-    min-height: 44px;
-    padding: 0 0.85rem;
-    border-radius: 999px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
     border: 1px solid var(--border-subtle);
     background: rgba(24, 19, 16, 0.72);
     color: var(--ecru);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+    font-size: 1.25rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
     cursor: pointer;
+    flex-shrink: 0;
     transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.18s ease;
   }
   .cd-page-btn:hover {
@@ -769,7 +763,7 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
     background: rgba(212, 162, 76, 0.09);
   }
   .cd-page-btn:active {
-    transform: scale(0.97);
+    transform: scale(0.95);
   }
   .cd-page-status {
     font-family: var(--font-mono);
@@ -778,21 +772,8 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
     text-transform: uppercase;
     color: var(--ash);
     font-variant-numeric: tabular-nums;
-  }
-
-  .cd-hint {
-    margin-top: 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.55;
-    letter-spacing: 0.03em;
-    color: var(--ash);
+    white-space: nowrap;
     text-align: center;
-  }
-  @media (min-width: 1024px) {
-    .cd-hint {
-      text-align: left;
-    }
   }
 
   .cd-slot {
@@ -2089,7 +2070,7 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
     if (!towerEl || !bayEl || !panelEl) return;
 
     const sound = getSound();
-    const PAGE_SIZE = 5;
+    const PAGE_SIZE = 6;
 
     let activeCategory = 'all';
     let currentPage = 0;
@@ -2107,7 +2088,7 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
       const pages = totalPagesFor(vis);
       if (pagerEl) pagerEl.hidden = pages <= 1;
       if (pageStatusEl) {
-        pageStatusEl.textContent = `Shelf ${String(currentPage + 1).padStart(2, '0')} / ${String(pages).padStart(2, '0')}`;
+        pageStatusEl.textContent = `Page ${currentPage + 1} / ${pages}`;
       }
     };
 
