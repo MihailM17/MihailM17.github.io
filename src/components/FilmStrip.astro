@@ -34,8 +34,16 @@ const resolvedItems = await Promise.all(
       <span class="filmstrip-hint filmstrip-hint--desktop">Drag or scroll sideways · Click frame to inspect</span>
       <span class="filmstrip-hint filmstrip-hint--mobile">Swipe sideways · Tap frame</span>
       <div class="filmstrip-arrows">
-        <button type="button" class="strip-arrow" data-strip-prev aria-label="Scroll film strip left">←</button>
-        <button type="button" class="strip-arrow" data-strip-next aria-label="Scroll film strip right">→</button>
+        <button type="button" class="strip-arrow" data-strip-prev aria-label="Scroll film strip left">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <button type="button" class="strip-arrow" data-strip-next aria-label="Scroll film strip right">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </button>
       </div>
     </div>
   </div>
