@@ -563,7 +563,7 @@ const companies = jobs.map((j: any) => ({
       menu.classList.add('is-open');
       document.documentElement.style.overflow = 'hidden';
       document.addEventListener('keydown', onKeydown);
-      getSound().playOpen();
+      getSound().playMenuOpen();
       const first =
         menu.querySelector<HTMLElement>('.menu-close') || menu.querySelector<HTMLElement>('[data-menu-link]');
       first?.focus();
@@ -577,7 +577,7 @@ const companies = jobs.map((j: any) => ({
       menu.classList.remove('is-open');
       document.documentElement.style.overflow = '';
       document.removeEventListener('keydown', onKeydown);
-      getSound().playClose();
+      getSound().playMenuClose();
       btn.focus();
     }
 

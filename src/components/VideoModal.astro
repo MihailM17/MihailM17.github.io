@@ -322,7 +322,7 @@
       document.addEventListener('keydown', onKeydown);
 
       const sound = getSound();
-      sound.playOpen();
+      sound.playProjectorOpen();
       sound.setVideoDucking(true);
 
       requestAnimationFrame(() => closeBtn!.focus());
@@ -340,7 +340,7 @@
       frameEl!.innerHTML = '';
 
       const sound = getSound();
-      sound.playClose();
+      sound.playProjectorClose();
       sound.setVideoDucking(false);
 
       if (lastTrigger && document.contains(lastTrigger)) {
@@ -366,7 +366,7 @@
       cover.appendChild(iframe);
 
       const sound = getSound();
-      sound.playOpen();
+      sound.playProjectorOpen();
       sound.setVideoDucking(true);
     }
 

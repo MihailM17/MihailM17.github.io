@@ -655,6 +655,7 @@ const hasAudio = Boolean(audioSrc && audioSrc.trim().length > 0);
 
       skipBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
+          getSound().playFilter();
           const delta = Number(btn.dataset.rpSkip || 0);
           const dur = audio.duration || 0;
           audio.currentTime = Math.max(0, Math.min(dur || Infinity, audio.currentTime + delta));
@@ -663,6 +664,7 @@ const hasAudio = Boolean(audioSrc && audioSrc.trim().length > 0);
       });
 
       rateBtn?.addEventListener('click', () => {
+        getSound().playFilter();
         rateIdx = (rateIdx + 1) % RATES.length;
         audio.playbackRate = RATES[rateIdx];
         rateBtn.textContent = `${RATES[rateIdx]}×`;

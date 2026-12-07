@@ -189,7 +189,7 @@
       lightbox.removeAttribute('inert');
       document.body.style.overflow = 'hidden';
       document.addEventListener('keydown', onKeydown);
-      getSound().playOpen();
+      getSound().playShutterOpen();
       requestAnimationFrame(() => closeBtn?.focus());
     }
 
@@ -200,7 +200,7 @@
       lightbox.setAttribute('inert', '');
       document.body.style.overflow = '';
       document.removeEventListener('keydown', onKeydown);
-      getSound().playClose();
+      getSound().playShutterClose();
       if (lastTrigger && document.contains(lastTrigger)) {
         lastTrigger.focus();
       }
@@ -211,7 +211,7 @@
       if (lightboxImages.length <= 1) return;
       currentIndex = (currentIndex + dir + lightboxImages.length) % lightboxImages.length;
       updateLightbox();
-      getSound().playStep(dir);
+      getSound().playSlideStep(dir);
     }
 
     function onKeydown(e: KeyboardEvent) {

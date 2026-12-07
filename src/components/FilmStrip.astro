@@ -352,11 +352,11 @@ const resolvedItems = await Promise.all(
     const stepSize = () => Math.max(280, Math.round(viewport.clientWidth * 0.65));
 
     prevBtn?.addEventListener('click', () => {
-      getSound().playStep(-1);
+      getSound().playFilmAdvance(-1);
       viewport.scrollBy({ left: -stepSize(), behavior: prefersReduced ? 'auto' : 'smooth' });
     });
     nextBtn?.addEventListener('click', () => {
-      getSound().playStep(1);
+      getSound().playFilmAdvance(1);
       viewport.scrollBy({ left: stepSize(), behavior: prefersReduced ? 'auto' : 'smooth' });
     });
 

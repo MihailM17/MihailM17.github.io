@@ -704,8 +704,10 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
     position: relative;
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
     gap: 4px;
     padding: 8px 0 18px;
+    min-height: calc(var(--slot-h) * 6 + 46px);
   }
 
   .cd-plinth {
@@ -2271,8 +2273,14 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
       const spine = el.querySelector('.cd-spine') as HTMLElement;
       const cavity = el.querySelector('.cd-cavity') as HTMLElement;
 
-      spine?.addEventListener('mouseenter', () => applyParting(idx));
-      spine?.addEventListener('mouseleave', clearParting);
+      spine?.addEventListener('mouseenter', () => {
+        applyParting(idx);
+        sound.playSpineHover(spine);
+      });
+      spine?.addEventListener('mouseleave', () => {
+        clearParting();
+        sound.clearSpineHover(spine);
+      });
       spine?.addEventListener('focus', () => applyParting(idx));
       spine?.addEventListener('blur', clearParting);
 
@@ -3165,11 +3173,11 @@ const initialAvg = initialDisc?.avg ?? { r: 68, g: 122, b: 100 };
     }
 
     btnPagePrev?.addEventListener('click', () => {
-      sound.playStep(-1);
+      sound.playShelfStep(-1);
       setShelfPage(currentPage - 1, -1);
     });
     btnPageNext?.addEventListener('click', () => {
-      sound.playStep(1);
+      sound.playShelfStep(1);
       setShelfPage(currentPage + 1, 1);
     });
 
